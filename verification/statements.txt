@@ -1,0 +1,530 @@
+Rainbow.Substitution.varied.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S : Finset V}
+  {c : V → V → C} {r : ℕ} {A : Finset V} {B : Finset C} {m L : ℕ} {root : ℕ → V} {d : ℕ → ℕ} (short : ∀ i < m, d i ≤ r)
+  (sa : ∀ i < m, root i ∈ A) (ok : ∀ i < m, Rainbow.Long.Supply c S (root i) (d i) L)
+  (room : A.card + B.card + m * (3 * r + 1) ≤ L) :
+  ∃ (T : ℕ → Finset V) (P : ℕ → Finset C),
+    (∀ i < m, Disjoint (T i) A ∧ Disjoint (P i) B) ∧
+      (∀ i < m, ∃ (w : V) (X : Finset V), Rainbow.Long.Run c S (d i) (root i) w X (P i) ∧ T i = X.erase (root i)) ∧
+        (∀ i < m, ∀ j < m, i ≠ j → Disjoint (T i) (T j)) ∧ ∀ i < m, ∀ j < m, i ≠ j → Disjoint (P i) (P j)
+'Rainbow.Substitution.varied' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.attach.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S : Finset V}
+  {c : V → V → C} {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {r : ℕ} {d : ℕ → ℕ}
+  (sc : ∀ (u v : V), c u v = c v u) (bounded : ∀ a < P.m, P.len a ≤ d (P.parent a)) (short : ∀ i < P.q, d i ≤ r)
+  (fit :
+    ∃ (f : ℕ → V),
+      (∀ i ∈ Finset.range P.q, f i ∈ Rainbow.Ranks.EvenScale.centres c S (d i) (Rainbow.Spectrum.budget r P.q P.m)) ∧
+        Set.InjOn f ↑(Finset.range P.q) ∧ Rainbow.PruneRank.Colours c (Finset.range P.q) G f) :
+  Rainbow.Graph.Copy c P.vertices (P.Edge G)
+'Rainbow.Substitution.attach' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.payFirst.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {c : V → V → C}
+  {Y S T : Finset V} {Q : Finset C} {w : ℕ → ℕ} {a : V → ℕ} {p q : V → C} {j : C} {u z : V} {m : ℕ}
+  (tier : Rainbow.Cascade.Bands c S Y w 0 a j q p) (g : Rainbow.Long.Run c S (m + 1) u z T Q) (out : u ∉ Y) : p u ∈ Q
+'Rainbow.Substitution.payFirst' depends on axioms: [propext, Quot.sound]
+
+Rainbow.Substitution.nextJoint.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {c : V → V → C}
+  {Y S T : Finset V} {Q : Finset C} {w : ℕ → ℕ} {a : V → ℕ} {p q : V → C} {j : C} {u v z : V} {m : ℕ}
+  (sym : ∀ (u v : V), c u v = c v u) (tier : Rainbow.Cascade.Bands c S Y w 0 a j q p) (hu : u ∈ S) {x : V}
+  (b : Rainbow.Blade c S u (v, x)) (g : Rainbow.Long.Run c S (m + 1) v z T Q)
+  (dis : Disjoint (Rainbow.Long.ink c u v x) Q) : v ∈ Y
+'Rainbow.Substitution.nextJoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.runWidth.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {c : V → V → C}
+  {Y S T : Finset V} {Q : Finset C} {w : ℕ → ℕ} {a : V → ℕ} {p q : V → C} {j : C} {u z : V} {m h : ℕ}
+  (sym : ∀ (u v : V), c u v = c v u) (tier : Rainbow.Cascade.Bands c S Y w 0 a j q p) (mono : Monotone w)
+  (all : ∀ y ∈ Y, a y < w h) (g : Rainbow.Long.Run c S (m + 1) u z T Q) (loc : u ∈ Y) (skip : q u ∉ Q) (le : m ≤ h) :
+  a u < w (h - m)
+'Rainbow.Substitution.runWidth' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.populationBound.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C]
+  {c : V → V → C} {Y S : Finset V} {w : ℕ → ℕ} {a : V → ℕ} {p q : V → C} {j : C} {m h L : ℕ}
+  (sym : ∀ (u v : V), c u v = c v u) (tier : Rainbow.Cascade.Bands c S Y w 0 a j q p) (mono : Monotone w)
+  (all : ∀ y ∈ Y, a y < w h) (card : ∀ l ≤ w h, (Rainbow.Cascade.front Y a l).card = l) (le : m ≤ h) (budget : 1 ≤ L) :
+  (Rainbow.Ranks.EvenScale.centres c S (m + 1) L).card ≤ w (h - m)
+'Rainbow.Substitution.populationBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.emptySquare {w : ℕ → ℕ} {h k n N : ℕ} (hk : 1 ≤ k) (hh : 1 ≤ h) (mono : Monotone w)
+  (start : w 0 = 1) (bn : 4 * k ≤ N) (ratio : ∀ (i : ℕ), k * w (i + 1) ≤ N * w i) (big : k * k ≤ N * w h)
+  (fit : w h + h * N + N ≤ n) (e : Fin k → ℕ) (he : ∑ i : Fin k, e i = n.choose 2) :
+  ∃ (c : Fin n → Fin n → Fin k),
+    Rainbow.Matches e c ∧ ∀ m ≤ h, ∀ L ≥ 1, (Rainbow.Ranks.EvenScale.centres c Finset.univ (m + 1) L).card ≤ w (h - m)
+'Rainbow.Substitution.emptySquare' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.Apart.sub {G : ℕ → ℕ → Prop} {X Y D E : Finset ℕ} (z : Rainbow.Substitution.Apart X Y G)
+  (a : D ⊆ X) (b : E ⊆ Y) : Rainbow.Substitution.Apart D E G
+'Rainbow.Substitution.Apart.sub' depends on axioms: [propext, Quot.sound]
+
+Rainbow.Substitution.Apart.side {G : ℕ → ℕ → Prop} {X Y : Finset ℕ} (z : Rainbow.Substitution.Apart X Y G) {a b : ℕ}
+  (ha : a ∈ X ∪ Y) (hb : b ∈ X ∪ Y) (e : G a b) : a ∈ X ∧ b ∈ X ∨ a ∈ Y ∧ b ∈ Y
+'Rainbow.Substitution.Apart.side' depends on axioms: [propext, Quot.sound]
+
+Rainbow.Substitution.Apart.none {G : ℕ → ℕ → Prop} {D E : Finset ℕ} (z : Rainbow.Substitution.Apart D E G) :
+  Rainbow.Substitution.Silent (D ∪ E) G ↔ Rainbow.Substitution.Silent D G ∧ Rainbow.Substitution.Silent E G
+'Rainbow.Substitution.Apart.none' depends on axioms: [propext, Quot.sound]
+
+Rainbow.Substitution.Apart.few {G : ℕ → ℕ → Prop} {D E : Finset ℕ} (z : Rainbow.Substitution.Apart D E G) :
+  Rainbow.Spectrum.FewEdges (D ∪ E) G ↔
+    Rainbow.Spectrum.FewEdges D G ∧
+      Rainbow.Spectrum.FewEdges E G ∧ (Rainbow.Substitution.Silent D G ∨ Rainbow.Substitution.Silent E G)
+'Rainbow.Substitution.Apart.few' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.larger {D E : Finset ℕ} (a : D ⊆ E) (r i : ℕ) :
+  Rainbow.Substitution.height D r i ≤ Rainbow.Substitution.height E r i
+'Rainbow.Substitution.larger' depends on axioms: [propext, Quot.sound]
+
+Rainbow.Substitution.Frame.light {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {X D : Finset ℕ} {r : ℕ}
+  (f : Rainbow.Substitution.Frame P G X D r) (a : ℕ) (ha : a < P.m) (h : P.parent a ∈ X) : P.len a ≤ r
+'Rainbow.Substitution.Frame.light' depends on axioms: [propext, Quot.sound]
+
+Rainbow.Substitution.Frame.liftHeld {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {X D B : Finset ℕ} {r : ℕ}
+  (f : Rainbow.Substitution.Frame P G X D r) (a : D ⊆ B) (i : ℕ) (hi : i ∈ D) :
+  P.Twin 1 i ∧ (P.Twin r i ∨ ∃ v ∈ B, ∃ w ∈ B, v ≠ w ∧ G i v ∧ G i w)
+'Rainbow.Substitution.Frame.liftHeld' depends on axioms: [propext, Quot.sound]
+
+Rainbow.Substitution.Frame.splice {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {X Y D E B : Finset ℕ} {r : ℕ}
+  (f : Rainbow.Substitution.Frame P G X D r) (g : Rainbow.Substitution.Frame P G Y E r)
+  (cut : Rainbow.Substitution.Closed (X ∪ Y ∪ B) (D ∪ E ∪ B) G) (small : ∀ a < P.m, P.parent a ∈ B → P.len a ≤ r)
+  (via : ∀ i ∈ B, P.Twin 1 i ∧ ∃ v ∈ D ∪ E ∪ B, ∃ w ∈ D ∪ E ∪ B, v ≠ w ∧ G i v ∧ G i w) :
+  Rainbow.Substitution.Frame P G (X ∪ Y ∪ B) (D ∪ E ∪ B) r
+'Rainbow.Substitution.Frame.splice' depends on axioms: [propext, Quot.sound]
+
+Rainbow.Substitution.Frame.equal {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {X Y D E : Finset ℕ} {r : ℕ}
+  (f : Rainbow.Substitution.Frame P G X D r) (g : Rainbow.Substitution.Frame P G Y E r)
+  (z : Rainbow.Substitution.Apart X Y G) : Rainbow.Substitution.Frame P G (X ∪ Y) (D ∪ E) r
+'Rainbow.Substitution.Frame.equal' depends on axioms: [propext, Quot.sound]
+
+Rainbow.Substitution.Frame.dominates {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {X Y D E : Finset ℕ} {r s : ℕ}
+  (f : Rainbow.Substitution.Frame P G X D r) (g : Rainbow.Substitution.Frame P G Y E s)
+  (z : Rainbow.Substitution.Apart X Y G) (lt : s < r) : Rainbow.Substitution.Frame P G (X ∪ Y) D r
+'Rainbow.Substitution.Frame.dominates' depends on axioms: [propext, Quot.sound]
+
+Rainbow.Substitution.combine {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {X Y D E : Finset ℕ} {r s : ℕ}
+  (f : Rainbow.Substitution.Frame P G X D r) (g : Rainbow.Substitution.Frame P G Y E s)
+  (z : Rainbow.Substitution.Apart X Y G) :
+  ∃ (A : Finset ℕ),
+    Rainbow.Substitution.Frame P G (X ∪ Y) A (max r s) ∧
+      (Rainbow.Substitution.Silent A G ↔
+          (s ≤ r → Rainbow.Substitution.Silent D G) ∧ (r ≤ s → Rainbow.Substitution.Silent E G)) ∧
+        (Rainbow.Spectrum.FewEdges A G ↔
+          (s ≤ r → Rainbow.Spectrum.FewEdges D G) ∧
+            (r ≤ s → Rainbow.Spectrum.FewEdges E G) ∧
+              (r = s → Rainbow.Substitution.Silent D G ∨ Rainbow.Substitution.Silent E G))
+'Rainbow.Substitution.combine' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.unfold_level.{u_1} {W : Type u_1} {S : Finset W} {G : W → W → Prop} {x : W} {i : ℕ} :
+  Rainbow.Substitution.level S G (i + 1) x ↔
+    ∃ (T : Finset W),
+      x ∈ T ∧ Rainbow.Substitution.Supported S G (Rainbow.Substitution.Fork S G (Rainbow.Substitution.level S G i)) T
+'Rainbow.Substitution.unfold_level' depends on axioms: [propext, Quot.sound]
+
+Rainbow.Substitution.isHub.{u_1} {W : Type u_1} {S : Finset W} {G : W → W → Prop} {x : W} {i : ℕ}
+  (h : Rainbow.Substitution.level S G i x) : Rainbow.PruneRank.Hub S G x
+'Rainbow.Substitution.isHub' depends on axioms: [propext, Quot.sound]
+
+Rainbow.Substitution.ofDeep.{u_1} {W : Type u_1} {S : Finset W} {G : W → W → Prop} {x : W} {i : ℕ}
+  (h : Rainbow.Spectrum.Deep S G i x) : Rainbow.Substitution.level S G i x
+'Rainbow.Substitution.ofDeep' depends on axioms: [propext, Quot.sound]
+
+Rainbow.Substitution.close.{u_1} {W : Type u_1} {S T : Finset W} {G : W → W → Prop} {x : W} {i : ℕ}
+  (h : Rainbow.Substitution.Supported S G (Rainbow.Spectrum.Deep S G i) T) (hx : x ∈ T) :
+  Rainbow.Substitution.level S G i x
+'Rainbow.Substitution.close' depends on axioms: [propext, Quot.sound]
+
+Rainbow.Substitution.ordered {r k n : ℕ} (hr : 1 ≤ r) (hk : 1 ≤ k)
+  (hn : (16 * ↑r + 18) * ↑k ^ Rainbow.Spectrum.exponent r ≤ ↑n) (e : Fin k → ℕ) (he : ∑ l : Fin k, e l = n.choose 2) :
+  ∃ (c : Fin n → Fin n → Fin k) (j : Fin k), Rainbow.Matches e c ∧ Rainbow.Substitution.OrderedSquare c j r
+'Rainbow.Substitution.ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.ripple.{u_1, u_2, u_3} {W : Type u_1} {V : Type u_2} {C : Type u_3} {S : Finset W}
+  {G : W → W → Prop} {r : ℕ} [Fintype V] {c : V → V → C} {j : C} (p : Rainbow.Substitution.OrderedSquare c j r)
+  (sym : ∀ (x y : V), c x y = c y x) (hr : 1 ≤ r) (loop : ∀ (x : W), ¬G x x)
+  (bad : Rainbow.Substitution.Conflict S G r) : ¬Rainbow.Graph.Copy c S G
+'Rainbow.Substitution.ripple' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.upper.{u_1} {W : Type u_1} {S : Finset W} {G : W → W → Prop} {r k : ℕ} (hr : 1 ≤ r)
+  (loop : ∀ (x : W), ¬G x x) (bad : Rainbow.Substitution.Conflict S G r) (hk : 1 ≤ k) :
+  ∃ (N : ℕ),
+    IsLeast {z : ℕ | Rainbow.Graph.Universal S G k z} N ∧ ↑N ≤ (16 * ↑r + 19) * ↑k ^ Rainbow.Spectrum.exponent r
+'Rainbow.Substitution.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.HasPower.le.{u_1} {W : Type u_1} {T : Finset W} {J : W → W → Prop} {α β : ℝ}
+  (a : Rainbow.Substitution.HasPower T J α) (b : Rainbow.Substitution.HasPower T J β) : α ≤ β
+'Rainbow.Substitution.HasPower.le' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.Exact.unique.{u_1} {W : Type u_1} {T : Finset W} {J : W → W → Prop} {d : ℕ} {α : ℝ}
+  (e : Rainbow.Substitution.Exact T J d) : Rainbow.Substitution.HasPower T J α ↔ α = Rainbow.Substitution.power d
+'Rainbow.Substitution.Exact.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.denominator {r : ℕ} {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {D : Finset ℕ} {α : ℝ}
+  (hr : 2 ≤ r) (s : ∀ (i j : ℕ), G i j → G j i) (l : ∀ (i : ℕ), ¬G i i)
+  (tree : Rainbow.Spectrum.Forest (Finset.range P.q) G) (f : Rainbow.Substitution.Frame P G (Finset.range P.q) D r)
+  (rate : Rainbow.Substitution.HasPower P.vertices (P.Edge G) α) :
+  ∃ (d : ℕ), (d = 2 * r + 1 ∨ d = 2 * r + 2) ∧ 5 ≤ d ∧ (α - 1) * ↑d = 1
+'Rainbow.Substitution.denominator' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.excluded {r : ℕ} {P : Rainbow.Spectrum.Profile} {G : ℕ → ℕ → Prop} {D : Finset ℕ} (hr : 2 ≤ r)
+  (s : ∀ (i j : ℕ), G i j → G j i) (l : ∀ (i : ℕ), ¬G i i) (tree : Rainbow.Spectrum.Forest (Finset.range P.q) G)
+  (f : Rainbow.Substitution.Frame P G (Finset.range P.q) D r) :
+  ¬Rainbow.Substitution.HasPower P.vertices (P.Edge G) (13 / 11)
+'Rainbow.Substitution.excluded' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.reciprocalStep {d : ℕ} (hd : 1 ≤ d) :
+  Rainbow.Substitution.power (d + 1) = 2 - 1 / Rainbow.Substitution.power d
+'Rainbow.Substitution.reciprocalStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.successor {r q t : ℕ} (hq : 3 ≤ q) (hr : 2 ≤ r) (ht : t ≤ r) :
+  Rainbow.Substitution.HasPower (Rainbow.Substitution.bundle 2 r t).vertices
+      ((Rainbow.Substitution.bundle 2 r t).Edge Rainbow.Spectrum.line) (Rainbow.Substitution.power (2 * r + 1)) ∧
+    Rainbow.Substitution.HasPower (Rainbow.Substitution.bundle q r t).vertices
+        ((Rainbow.Substitution.bundle q r t).Edge Rainbow.Spectrum.line)
+        (2 - 1 / Rainbow.Substitution.power (2 * r + 1)) ∧
+      Filter.Tendsto (fun (k : ℕ) => ↑(Rainbow.Substitution.value q r t k) / ↑(Rainbow.Substitution.value 2 r t k))
+        Filter.atTop (nhds 0)
+'Rainbow.Substitution.successor' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.Frame.bounded {D : Finset ℕ} {G : ℕ → ℕ → Prop} {P : Rainbow.Spectrum.Profile} {r : ℕ}
+  (t : Rainbow.Substitution.Frame P G (Finset.range P.q) D r) : P.Bounded r
+'Rainbow.Substitution.Frame.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.blockade {D : Finset ℕ} {G : ℕ → ℕ → Prop} {P : Rainbow.Spectrum.Profile} {r : ℕ} (hr : 1 ≤ r)
+  (sub : D ⊆ Finset.range P.q) (held : ∀ i ∈ D, P.Twin 1 i ∧ (P.Twin r i ∨ ∃ v ∈ D, ∃ w ∈ D, v ≠ w ∧ G i v ∧ G i w))
+  (many : ¬Rainbow.Spectrum.FewEdges D G) : Rainbow.Substitution.Conflict P.vertices (P.Edge G) r
+'Rainbow.Substitution.blockade' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.evenCase {G : ℕ → ℕ → Prop} {P : Rainbow.Spectrum.Profile} {r : ℕ} (hr : 1 ≤ r)
+  (s : ∀ (i j : ℕ), G i j → G j i) (l : ∀ (i : ℕ), ¬G i i) (tree : Rainbow.Spectrum.Forest (Finset.range P.q) G)
+  (short : P.Bounded r) (hit : Rainbow.Substitution.Conflict P.vertices (P.Edge G) r) :
+  Rainbow.Spectrum.EvenLaw P.vertices (P.Edge G) r
+'Rainbow.Substitution.evenCase' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.oddCase {D : Finset ℕ} {G : ℕ → ℕ → Prop} {P : Rainbow.Spectrum.Profile} {r : ℕ} (hr : 2 ≤ r)
+  (s : ∀ (i j : ℕ), G i j → G j i) (l : ∀ (i : ℕ), ¬G i i) (tree : Rainbow.Spectrum.Forest (Finset.range P.q) G)
+  (t : Rainbow.Substitution.Frame P G (Finset.range P.q) D r) (few : Rainbow.Spectrum.FewEdges D G) :
+  Rainbow.Ranks.Law P.vertices (P.Edge G) r
+'Rainbow.Substitution.oddCase' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.exactOf.{u_1} {W : Type u_1} {T : Finset W} {J : W → W → Prop} {d : ℕ} {C : ℝ} (cp : 0 < C)
+  (finite : ∀ (k : ℕ), 1 ≤ k → ∃ (N : ℕ), Rainbow.Ranks.Start T J k N)
+  (bounds :
+    ∃ (M : ℕ),
+      0 < M ∧
+        ∀ᶠ (k : ℕ) in Filter.atTop,
+          ∃ (N : ℕ),
+            Rainbow.Ranks.Start T J k N ∧
+              ↑k ^ Rainbow.Substitution.power d / ↑M < ↑N ∧ ↑N ≤ C * ↑k ^ Rainbow.Substitution.power d) :
+  Rainbow.Substitution.Exact T J d
+'Rainbow.Substitution.exactOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.evenExact {G : ℕ → ℕ → Prop} {P : Rainbow.Spectrum.Profile} {r : ℕ} (hr : 1 ≤ r)
+  (s : ∀ (i j : ℕ), G i j → G j i) (l : ∀ (i : ℕ), ¬G i i) (tree : Rainbow.Spectrum.Forest (Finset.range P.q) G)
+  (short : P.Bounded r) (hit : Rainbow.Substitution.Conflict P.vertices (P.Edge G) r) :
+  Rainbow.Substitution.Exact P.vertices (P.Edge G) (2 * r + 2)
+'Rainbow.Substitution.evenExact' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.classify {D : Finset ℕ} {G : ℕ → ℕ → Prop} {P : Rainbow.Spectrum.Profile} {r : ℕ} (hr : 2 ≤ r)
+  (s : ∀ (i j : ℕ), G i j → G j i) (l : ∀ (i : ℕ), ¬G i i) (tree : Rainbow.Spectrum.Forest (Finset.range P.q) G)
+  (t : Rainbow.Substitution.Frame P G (Finset.range P.q) D r) :
+  (Rainbow.Spectrum.FewEdges D G → Rainbow.Substitution.Exact P.vertices (P.Edge G) (2 * r + 1)) ∧
+    (¬Rainbow.Spectrum.FewEdges D G → Rainbow.Substitution.Exact P.vertices (P.Edge G) (2 * r + 2))
+'Rainbow.Substitution.classify' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.Exact.ratio.{u_1, u_2} {W : Type u_1} {T : Finset W} {J : W → W → Prop} {Z : Type u_2}
+  {U : Finset Z} {A : Z → Z → Prop} {d e : ℕ} (p : Rainbow.Substitution.Exact T J d)
+  (q : Rainbow.Substitution.Exact U A e) (hd : 0 < d) (lt : d < e) :
+  Filter.Tendsto (fun (k : ℕ) => ↑(Rainbow.Ranks.start U A k) / ↑(Rainbow.Ranks.start T J k)) Filter.atTop (nhds 0)
+'Rainbow.Substitution.Exact.ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.insertOne.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] {X D : Finset ℕ}
+  {G : ℕ → ℕ → Prop} {c : V → V → C} {S H : Finset V} {u : ℕ} {f : ℕ → V} {y : V} (sym : ∀ (a b : V), c a b = c b a)
+  (s : ∀ (a b : ℕ), G a b → G b a) (l : ∀ (a : ℕ), ¬G a a) (fresh : u ∉ X) (light : u ∉ D)
+  (one : ∀ a ∈ X, ∀ b ∈ X, G u a → G u b → a = b) (loc : ∀ i ∈ X, f i ∈ if i ∈ D then H else S) (inj : Set.InjOn f ↑X)
+  (rain : Rainbow.PruneRank.Colours c X G f) (hy : y ∈ S) (out : y ∉ Finset.image f X)
+  (safe : ∀ v ∈ X, G u v → ∀ a ∈ X, ∀ b ∈ X, c (f v) y ≠ c (f a) (f b)) :
+  Rainbow.Substitution.Fit c H S D (insert u X) G
+'Rainbow.Substitution.insertOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.mixed.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {X D : Finset ℕ}
+  {G : ℕ → ℕ → Prop} {c : V → V → C} {q j h : ℕ} {S H : Finset V} (sym : ∀ (a b : V), c a b = c b a)
+  (s : ∀ (a b : ℕ), G a b → G b a) (l : ∀ (a : ℕ), ¬G a a) (tree : Rainbow.Spectrum.Forest X G)
+  (part : Rainbow.Substitution.Closed X D G) (few : Rainbow.Spectrum.FewEdges D G) (big : q < H.card)
+  (seed : (Rainbow.layer c h S h).Nonempty) (size : q * q ≤ h) (sub : X ⊆ Finset.range q) (room : j + X.card ≤ h) :
+  Rainbow.Substitution.Fit c H (Rainbow.layer c h S j) D X G
+'Rainbow.Substitution.mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.assemble.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {D : Finset ℕ}
+  {G : ℕ → ℕ → Prop} {c : V → V → C} {r x : ℕ} {S : Finset V} {P : Rainbow.Spectrum.Profile} (hr : 2 ≤ r) (px : 1 ≤ x)
+  (s : ∀ (i j : ℕ), G i j → G j i) (l : ∀ (i : ℕ), ¬G i i) (tree : Rainbow.Spectrum.Forest (Finset.range P.q) G)
+  (part : Rainbow.Substitution.Closed (Finset.range P.q) D G) (few : Rainbow.Spectrum.FewEdges D G)
+  (cap : ∀ a < P.m, P.len a ≤ Rainbow.Substitution.height D r (P.parent a))
+  (supply :
+    Rainbow.Substitution.Reservoirs c S r x (Rainbow.Spectrum.budget r P.q P.m) (Rainbow.Substitution.amount P.q)) :
+  Rainbow.Graph.Copy c P.vertices (P.Edge G)
+'Rainbow.Substitution.assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.twins {q r t i : ℕ} (hi : i < q) :
+  (Rainbow.Substitution.bundle q r t).Twin (if Rainbow.Substitution.EndPoint q i then r else 1) i
+'Rainbow.Substitution.twins' depends on axioms: [propext, Quot.sound]
+
+Rainbow.Substitution.full {r : ℕ} (q t : ℕ) (hr : 1 ≤ r) : (Rainbow.Substitution.bundle q r t).Full 1
+'Rainbow.Substitution.full' depends on axioms: [propext, Quot.sound]
+
+Rainbow.Substitution.pathFrame {q r t : ℕ} (hq : 1 ≤ q) (hr : 1 ≤ r) (ht : t ≤ r) :
+  Rainbow.Substitution.Frame (Rainbow.Substitution.bundle q r t) Rainbow.Spectrum.line (Finset.range q) (Finset.range q)
+    r
+'Rainbow.Substitution.pathFrame' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.pathLaw {q r t : ℕ} (hq : 1 ≤ q) (hr : 2 ≤ r) (ht : t ≤ r) :
+  Rainbow.Graph.Connected ((Rainbow.Substitution.bundle q r t).Edge Rainbow.Spectrum.line)
+      (Rainbow.Substitution.bundle q r t).vertices ∧
+    Rainbow.Spectrum.Two (Rainbow.Substitution.bundle q r t).vertices
+        ((Rainbow.Substitution.bundle q r t).Edge Rainbow.Spectrum.line) ∧
+      Rainbow.Substitution.Exact (Rainbow.Substitution.bundle q r t).vertices
+        ((Rainbow.Substitution.bundle q r t).Edge Rainbow.Spectrum.line) (if q ≤ 2 then 2 * r + 1 else 2 * r + 2)
+'Rainbow.Substitution.pathLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.leftArm {q r t i b : ℕ} (hb : b < 2) (z : ℕ) (hz : z ≤ 2 * r) :
+  Rainbow.Substitution.port q r t i b z = (Rainbow.Substitution.bundle q r t).atArm (4 * i + b) (2 * r - z) ∧
+    (Rainbow.Substitution.bundle q r t).parent (4 * i + b) = i
+'Rainbow.Substitution.leftArm' depends on axioms: [propext, Quot.sound]
+
+Rainbow.Substitution.atRoot {b : ℕ} (q r t i : ℕ) (hb : b < 2) :
+  Rainbow.Substitution.port q r t i b (2 * r) = Rainbow.Spectrum.Profile.base i
+'Rainbow.Substitution.atRoot' depends on axioms: [propext, Quot.sound]
+
+Rainbow.Substitution.rightArm {q r t i b : ℕ} (hb : b < 2) (z : ℕ) (hz : 2 * r ≤ z) :
+  Rainbow.Substitution.port q r t i b z = (Rainbow.Substitution.bundle q r t).atArm (4 * i + b + 2) (z - 2 * r)
+'Rainbow.Substitution.rightArm' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.portCoord {b : ℕ} (q r t i : ℕ) (hb : b < 2) (z : ℕ) :
+  Rainbow.Substitution.port q r t i b z =
+    if z < 2 * r then (4 * i + b, 2 * r - z)
+    else if z = 2 * r then Rainbow.Spectrum.Profile.base i else (4 * i + b + 2, z - 2 * r)
+'Rainbow.Substitution.portCoord' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.intersections {b : ℕ} (q r t i j : ℕ) (hb : b < 2) {d : ℕ} (hd : d < 2) (z w : ℕ) :
+  Rainbow.Substitution.port q r t i b z = Rainbow.Substitution.port q r t j d w ↔ i = j ∧ z = w ∧ (b = d ∨ z = 2 * r)
+'Rainbow.Substitution.intersections' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.lengths {q i b : ℕ} (e : Rainbow.Substitution.EndPoint q i) (hb : b < 2) (r t : ℕ) :
+  (Rainbow.Substitution.bundle q r t).len (4 * i + b) = r ∧ (Rainbow.Substitution.bundle q r t).len (4 * i + b + 2) = t
+'Rainbow.Substitution.lengths' depends on axioms: [propext, Quot.sound]
+
+Rainbow.Substitution.chainIn {q i b : ℕ} (hi : i < q) (e : Rainbow.Substitution.EndPoint q i) (hb : b < 2) (r t : ℕ) :
+  Rainbow.Substitution.port q r t i b (2 * r) = Rainbow.Spectrum.Profile.base i ∧
+    (∀ z ≤ 2 * (r + t), Rainbow.Substitution.port q r t i b z ∈ (Rainbow.Substitution.bundle q r t).vertices) ∧
+      Set.InjOn (Rainbow.Substitution.port q r t i b) ↑(Finset.range (2 * (r + t) + 1)) ∧
+        ∀ (z w : ℕ),
+          Rainbow.ChainRate.loose (r + t) z w →
+            (Rainbow.Substitution.bundle q r t).Edge Rainbow.Spectrum.line (Rainbow.Substitution.port q r t i b z)
+              (Rainbow.Substitution.port q r t i b w)
+'Rainbow.Substitution.chainIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.armBack {q i b : ℕ} (e : Rainbow.Substitution.EndPoint q i) (hb : b < 2) (r t a z w : ℕ)
+  (which : a = 4 * i + b ∨ a = 4 * i + b + 2)
+  (edge : Rainbow.ChainRate.loose ((Rainbow.Substitution.bundle q r t).len a) z w) :
+  ∃ (x : ℕ) (y : ℕ),
+    Rainbow.ChainRate.loose (r + t) x y ∧
+      (Rainbow.Substitution.bundle q r t).atArm a z = Rainbow.Substitution.port q r t i b x ∧
+        (Rainbow.Substitution.bundle q r t).atArm a w = Rainbow.Substitution.port q r t i b y
+'Rainbow.Substitution.armBack' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.oddPath {r t : ℕ} (hr : 2 ≤ r) (ht : t ≤ r) :
+  Rainbow.Substitution.Exact (Rainbow.Substitution.bundle 2 r t).vertices
+    ((Rainbow.Substitution.bundle 2 r t).Edge Rainbow.Spectrum.line) (2 * r + 1)
+'Rainbow.Substitution.oddPath' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.evenPath {r q t : ℕ} (hq : 3 ≤ q) (hr : 2 ≤ r) (ht : t ≤ r) :
+  Rainbow.Substitution.Exact (Rainbow.Substitution.bundle q r t).vertices
+    ((Rainbow.Substitution.bundle q r t).Edge Rainbow.Spectrum.line) (2 * r + 2)
+'Rainbow.Substitution.evenPath' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.subdivide {r q t : ℕ} (hq : 3 ≤ q) (hr : 2 ≤ r) (ht : t ≤ r) :
+  Filter.Tendsto (fun (k : ℕ) => ↑(Rainbow.Substitution.value q r t k) / ↑(Rainbow.Substitution.value 2 r t k))
+    Filter.atTop (nhds 0)
+'Rainbow.Substitution.subdivide' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.interpolate {r q : ℕ} (hq : 3 ≤ q) (hr : 2 ≤ r) :
+  Rainbow.Substitution.Exact (Rainbow.Substitution.bundle q r 0).vertices
+      ((Rainbow.Substitution.bundle q r 0).Edge Rainbow.Spectrum.line) (2 * r + 2) ∧
+    Filter.Tendsto (fun (k : ℕ) => ↑(Rainbow.Substitution.value q r 0 k) / ↑(Rainbow.Ranks.g (2 * r) k)) Filter.atTop
+        (nhds 0) ∧
+      Filter.Tendsto (fun (k : ℕ) => ↑(Rainbow.Ranks.g (2 * (r + 1)) k) / ↑(Rainbow.Substitution.value q r 0 k))
+        Filter.atTop (nhds 0)
+'Rainbow.Substitution.interpolate' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.smallExample :
+  (Rainbow.Substitution.bundle 3 2 0).vertices.card = 23 ∧
+    Rainbow.Graph.Connected ((Rainbow.Substitution.bundle 3 2 0).Edge Rainbow.Spectrum.line)
+        (Rainbow.Substitution.bundle 3 2 0).vertices ∧
+      Rainbow.Spectrum.Two (Rainbow.Substitution.bundle 3 2 0).vertices
+          ((Rainbow.Substitution.bundle 3 2 0).Edge Rainbow.Spectrum.line) ∧
+        Rainbow.Substitution.Exact (Rainbow.Substitution.bundle 3 2 0).vertices
+            ((Rainbow.Substitution.bundle 3 2 0).Edge Rainbow.Spectrum.line) 6 ∧
+          Rainbow.Substitution.power 6 = 7 / 6
+'Rainbow.Substitution.smallExample' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.moveRoot {r q m j : ℕ} (hq : 3 ≤ q) (hm : 4 ≤ m) (a : m ≤ 2 * r) (b : r < j) (d : j ≤ m) :
+  Filter.Tendsto
+    (fun (k : ℕ) => ↑(Rainbow.Substitution.value q j (m - j) k) / ↑(Rainbow.Substitution.value q r (m - r) k))
+    Filter.atTop (nhds 0)
+'Rainbow.Substitution.moveRoot' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.noFiniteTags {q : ℕ} (hq : 3 ≤ q) (N B : ℕ) :
+  ∃ (m : ℕ),
+    4 ≤ m ∧
+      Rainbow.Ranks.Law (Finset.range (2 * m + 1)) (Rainbow.ChainRate.loose m) (m / 2) ∧
+        ∀ (tag : ℕ → Fin N),
+          ∃ (i : ℕ) (j : ℕ),
+            m ≤ 2 * i ∧
+              B ≤ i ∧
+                i < j ∧
+                  j + B ≤ m ∧
+                    tag i = tag j ∧
+                      Filter.Tendsto
+                        (fun (k : ℕ) =>
+                          ↑(Rainbow.Substitution.value q j (m - j) k) / ↑(Rainbow.Substitution.value q i (m - i) k))
+                        Filter.atTop (nhds 0)
+'Rainbow.Substitution.noFiniteTags' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.bracket (r P T : ℕ) (hp : 1 ≤ P) :
+  ∀ᶠ (k : ℕ) in Filter.atTop,
+    ∃ (x : ℕ), T + 1 ≤ x ∧ P * Rainbow.Ranks.bulk r x ≤ k ∧ k ≤ P * 2 ^ (4 * r + 2) * Rainbow.Ranks.bulk r x
+'Rainbow.Substitution.bracket' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.integralRates {r k x B : ℕ} (lo : Rainbow.Ranks.bulk r x ≤ k)
+  (hi : k ≤ B * Rainbow.Ranks.bulk r x) :
+  Rainbow.Ranks.size r x ^ (2 * r + 1) ≤ k ^ (2 * r + 2) ∧
+    k ^ (2 * r + 2) ≤ B ^ (2 * r + 2) * Rainbow.Ranks.size r x ^ (2 * r + 1) ∧
+      ∀ j < r,
+        Rainbow.Ranks.quota r x j ^ (2 * r + 1) ≤ k ^ (r + 1 + j) ∧
+          k ^ (r + 1 + j) ≤ B ^ (r + 1 + j) * Rainbow.Ranks.quota r x j ^ (2 * r + 1)
+'Rainbow.Substitution.integralRates' depends on axioms: [propext]
+
+Rainbow.Substitution.factorPos (r B : ℕ) (p : 1 ≤ B) : 1 ≤ Rainbow.Substitution.factor r B
+'Rainbow.Substitution.factorPos' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.sharp {r : ℕ} (hr : 2 ≤ r) (L R : ℕ) :
+  ∃ (B : ℕ) (M : ℕ),
+    1 ≤ B ∧
+      1 ≤ M ∧
+        ∀ᶠ (k : ℕ) in Filter.atTop,
+          ∃ (x : ℕ),
+            1 ≤ x ∧
+              Rainbow.Ranks.bulk r x ≤ k ∧
+                k ≤ B * Rainbow.Ranks.bulk r x ∧
+                  (∃ (e : Fin k → ℕ),
+                      ∑ i : Fin k, e i = (Rainbow.Ranks.size r x).choose 2 ∧
+                        (∃ (c : Fin (Rainbow.Ranks.size r x) → Fin (Rainbow.Ranks.size r x) → Fin k),
+                            Rainbow.Matches e c) ∧
+                          ∀ (c : Fin (Rainbow.Ranks.size r x) → Fin (Rainbow.Ranks.size r x) → Fin k),
+                            Rainbow.Matches e c → Rainbow.Substitution.Reservoirs c Finset.univ r x L R) ∧
+                    ∀ (e : Fin k → ℕ),
+                      ∑ i : Fin k, e i = (Rainbow.Ranks.size r x).choose 2 →
+                        ∃ (c : Fin (Rainbow.Ranks.size r x) → Fin (Rainbow.Ranks.size r x) → Fin k),
+                          Rainbow.Matches e c ∧
+                            ∀ j < r,
+                              ∀ a ≥ 1,
+                                (Rainbow.Ranks.EvenScale.centres c Finset.univ (r - j) a).card ≤
+                                  M * Rainbow.Ranks.quota r x j
+'Rainbow.Substitution.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.privateSide {P : Rainbow.Spectrum.Profile} {a x : ℕ} {z : ℕ × ℕ} (pos : 0 < x)
+  (e : P.Edge Rainbow.Spectrum.line (a, x) z) :
+  a < P.m ∧ ∃ (y : ℕ), Rainbow.ChainRate.loose (P.len a) x y ∧ z = P.atArm a y
+'Rainbow.Substitution.privateSide' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.privateHub {P : Rainbow.Spectrum.Profile} {a x : ℕ} (pos : 0 < x)
+  (h : Rainbow.PruneRank.Hub P.vertices (P.Edge Rainbow.Spectrum.line) (a, x)) : x % 2 = 0 ∧ x < 2 * P.len a
+'Rainbow.Substitution.privateHub' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.privateDepth {P : Rainbow.Spectrum.Profile} {a x d : ℕ} (pos : 0 < x)
+  (h : Rainbow.Spectrum.Deep P.vertices (P.Edge Rainbow.Spectrum.line) d (a, x)) : x + 2 * d < 2 * P.len a
+'Rainbow.Substitution.privateDepth' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.owner {P : Rainbow.Spectrum.Profile} {a x i : ℕ} (pos : 0 < x)
+  (e : P.Edge Rainbow.Spectrum.line (a, x) (Rainbow.Spectrum.Profile.base i)) : a < P.m ∧ i = P.parent a
+'Rainbow.Substitution.owner' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.noBaseTriangle {P : Rainbow.Spectrum.Profile} {i j : ℕ} {z : ℕ × ℕ}
+  (h :
+    Rainbow.PruneRank.Triangle P.vertices (P.Edge Rainbow.Spectrum.line) (Rainbow.Spectrum.Profile.base i)
+      (Rainbow.Spectrum.Profile.base j) z) :
+  False
+'Rainbow.Substitution.noBaseTriangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.terminalOnly {a x q r t : ℕ} (hq : 3 ≤ q) (hr : 2 ≤ r) (ht : t ≤ r)
+  (h :
+    Rainbow.Spectrum.Deep (Rainbow.Substitution.bundle q r t).vertices
+      ((Rainbow.Substitution.bundle q r t).Edge Rainbow.Spectrum.line) (r - 1) (a, x)) :
+  x = 0 ∧ Rainbow.Substitution.EndPoint q a
+'Rainbow.Substitution.terminalOnly' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.strict {q r t : ℕ} (hq : 3 ≤ q) (hr : 2 ≤ r) (ht : t ≤ r) :
+  Rainbow.Substitution.Conflict (Rainbow.Substitution.bundle q r t).vertices
+      ((Rainbow.Substitution.bundle q r t).Edge Rainbow.Spectrum.line) r ∧
+    Rainbow.Substitution.Silent
+      (Rainbow.Spectrum.deepSet (Rainbow.Substitution.bundle q r t).vertices
+        ((Rainbow.Substitution.bundle q r t).Edge Rainbow.Spectrum.line) (r - 1))
+      ((Rainbow.Substitution.bundle q r t).Edge Rainbow.Spectrum.line)
+'Rainbow.Substitution.strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.tail_mass.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S U : Finset V}
+  {c : V → V → C} {r x h j i R : ℕ} (st : Rainbow.Ranks.Stock c S r x (Rainbow.Ranks.labels r h + 2 * R)) (px : 1 ≤ x)
+  (u : U.card ≤ R * Rainbow.Ranks.quota r x j) (ji : j ≤ i) (ir : i < r) :
+  ∃ (B : Finset C),
+    Rainbow.Caps c (S \ U) B (Rainbow.Ranks.quota r x (i + 1)) (Rainbow.Ranks.ceiling r x) ∧
+      Rainbow.Ranks.labels r h * Rainbow.Ranks.bulk r x * Rainbow.Ranks.quota r x (i + 1) ≤ Rainbow.mass c (S \ U) B
+'Rainbow.Substitution.tail_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.population.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C]
+  {S U : Finset V} {c : V → V → C} {r x L h j i R : ℕ} (hr : 2 ≤ r) (px : 1 ≤ x) (hp : 1 ≤ h)
+  (st : Rainbow.Ranks.Stock c S r x (Rainbow.Ranks.labels r h + 2 * R)) (u : U.card ≤ R * Rainbow.Ranks.quota r x j)
+  (o : Rainbow.Ranks.Board c (S \ U) (r + 1) L h) (ji : j ≤ i) (ir : i < r) :
+  ∃ (m : ℕ) (X : Finset V),
+    Rainbow.Ranks.Group c (S \ U) r x h i X ∧ (∀ v ∈ X, o.rank v = m) ∧ 1 ≤ m ∧ m ∈ Set.range o.rank
+'Rainbow.Substitution.population' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.tailRoot.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C] {S U : Finset V}
+  {c : V → V → C} {r x L j R : ℕ} (hr : 2 ≤ r) (px : 1 ≤ x) (jr : j < r)
+  (st : Rainbow.Ranks.Stock c S r x (Rainbow.Ranks.labels r (L + 6 * r) + 2 * R))
+  (u : U.card ≤ R * Rainbow.Ranks.quota r x j) : ∃ v ∈ S \ U, Rainbow.Long.Supply c (S \ U) v (r - j) L
+'Rainbow.Substitution.tailRoot' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.simultaneous.{u_1, u_2} {V : Type u_1} {C : Type u_2} [DecidableEq V] [DecidableEq C]
+  {S : Finset V} {c : V → V → C} {r x L R : ℕ} (hr : 2 ≤ r) (px : 1 ≤ x)
+  (st : Rainbow.Ranks.Stock c S r x (Rainbow.Ranks.labels r (L + 6 * r) + 2 * R)) :
+  Rainbow.Substitution.Reservoirs c S r x L R
+'Rainbow.Substitution.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.supplyVector {r : ℕ} (hr : 2 ≤ r) (L R : ℕ) :
+  ∃ (D : ℕ),
+    0 < D ∧
+      ∀ᶠ (k : ℕ) in Filter.atTop,
+        ∃ (x : ℕ),
+          1 ≤ x ∧
+            ↑k ^ (1 + 1 / (2 * ↑r + 1)) / ↑D ≤ ↑(Rainbow.Ranks.size r x) ∧
+              ∃ (e : Fin k → ℕ),
+                ∑ i : Fin k, e i = (Rainbow.Ranks.size r x).choose 2 ∧
+                  (∃ (c : Fin (Rainbow.Ranks.size r x) → Fin (Rainbow.Ranks.size r x) → Fin k), Rainbow.Matches e c) ∧
+                    ∀ (c : Fin (Rainbow.Ranks.size r x) → Fin (Rainbow.Ranks.size r x) → Fin k),
+                      Rainbow.Matches e c → Rainbow.Substitution.Reservoirs c Finset.univ r x L R
+'Rainbow.Substitution.supplyVector' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.steps {k n M z h : ℕ} (hk : 1 ≤ k) (mp : 1 ≤ M) (mz : M ≤ z) (hh : 1 ≤ h) (cover : k ≤ M * z ^ h)
+  (room : (4 * h + 5) * k * z ≤ n) (e : Fin k → ℕ) (he : ∑ i : Fin k, e i = n.choose 2) :
+  ∃ (c : Fin n → Fin n → Fin k),
+    Rainbow.Matches e c ∧
+      ∀ m < h, ∀ L ≥ 1, (Rainbow.Ranks.EvenScale.centres c Finset.univ (m + 1) L).card ≤ M * z ^ (h - (m + 1))
+'Rainbow.Substitution.steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Rainbow.Substitution.schedule {k B r x : ℕ} (bp : 1 ≤ B) (hk : 1 ≤ k)
+  (huge : Rainbow.Substitution.divisor r B * Rainbow.Substitution.factor r B ≤ x ^ 2)
+  (ub : k ≤ B * Rainbow.Ranks.bulk r x) (e : Fin k → ℕ) (he : ∑ i : Fin k, e i = (Rainbow.Ranks.size r x).choose 2) :
+  ∃ (c : Fin (Rainbow.Ranks.size r x) → Fin (Rainbow.Ranks.size r x) → Fin k),
+    Rainbow.Matches e c ∧
+      ∀ j < r,
+        ∀ L ≥ 1,
+          (Rainbow.Ranks.EvenScale.centres c Finset.univ (r - j) L).card ≤
+            Rainbow.Substitution.factor r B * Rainbow.Ranks.quota r x j
+'Rainbow.Substitution.schedule' depends on axioms: [propext, Classical.choice, Quot.sound]

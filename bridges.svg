@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 376" role="img" aria-labelledby="title description">
+  <title id="title">The 23-vertex interpolant</title>
+  <desc id="description">Two loose arms of length two at A and C. Two arms of length one at B. The two ordinary bridges between them are forced to use one colour in the upper-bound construction.</desc>
+  <rect width="880" height="376" rx="15" fill="#f6f8f9"/>
+  <defs>
+    <g id="tail">
+      <path d="M265 173 150 161 176 84 Z M176 84 57 64 87 144 Z" fill="#e4f0f0" stroke="#176069" stroke-width="3" stroke-linejoin="round"/>
+      <g fill="#176069">
+        <circle cx="150" cy="161" r="5.5"/><circle cx="176" cy="84" r="6.5"/>
+        <circle cx="57" cy="64" r="5.5"/><circle cx="87" cy="144" r="5.5"/>
+      </g>
+    </g>
+    <g id="pair">
+      <use href="#tail"/><use href="#tail" transform="translate(0 346) scale(1 -1)"/>
+    </g>
+    <g id="tip">
+      <path d="M440 173 388 79 492 79 Z" fill="#e4f0f0" stroke="#176069" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="388" cy="79" r="5.5" fill="#176069"/><circle cx="492" cy="79" r="5.5" fill="#176069"/>
+    </g>
+  </defs>
+  <use href="#pair"/><use href="#pair" transform="translate(880 0) scale(-1 1)"/>
+  <use href="#tip"/><use href="#tip" transform="translate(0 346) scale(1 -1)"/>
+  <path d="M265 173H615" fill="none" stroke="#c44822" stroke-width="5.5"/>
+  <g fill="#123047" stroke="#fff" stroke-width="2">
+    <circle cx="265" cy="173" r="10"/><circle cx="615" cy="173" r="10"/>
+    <circle cx="440" cy="173" r="10" fill="#c44822"/>
+  </g>
+  <g font-family="Arial, sans-serif" text-anchor="middle" fill="#123047">
+    <g font-size="17" font-weight="bold">
+      <text x="265" y="151">A</text><text x="405" y="158">B</text><text x="615" y="151">C</text>
+    </g>
+    <g font-size="16" fill="#b23815" font-style="italic">
+      <text x="343" y="197">j</text><text x="537" y="197">j</text>
+    </g>
+    <g font-size="15">
+      <text x="168" y="334">2 + 2 triangles</text>
+      <text x="440" y="334">1 + 1 triangles</text>
+      <text x="712" y="334">2 + 2 triangles</text>
+    </g>
+  </g>
+</svg>

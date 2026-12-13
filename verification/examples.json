@@ -1,0 +1,51 @@
+{
+  "path_tests": 520,
+  "merge_tests": 9261,
+  "sample": [
+    {
+      "q": 2,
+      "r": 2,
+      "t": 0,
+      "vertices": 18,
+      "original_edges": 1,
+      "new_edges": 1,
+      "denominator": 5
+    },
+    {
+      "q": 3,
+      "r": 2,
+      "t": 0,
+      "vertices": 23,
+      "original_edges": 0,
+      "new_edges": 2,
+      "denominator": 6
+    },
+    {
+      "q": 8,
+      "r": 2,
+      "t": 0,
+      "vertices": 48,
+      "original_edges": 0,
+      "new_edges": 7,
+      "denominator": 6
+    },
+    {
+      "q": 5,
+      "r": 4,
+      "t": 3,
+      "vertices": 73,
+      "original_edges": 0,
+      "new_edges": 4,
+      "denominator": 10
+    },
+    {
+      "q": 5,
+      "r": 6,
+      "t": 1,
+      "vertices": 73,
+      "original_edges": 0,
+      "new_edges": 4,
+      "denominator": 14
+    }
+  ]
+}
